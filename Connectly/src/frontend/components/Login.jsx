@@ -25,17 +25,16 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.message);
+        alert(data.message || "Login failed");
         return;
       }
 
       alert("Login successful!");
 
       navigate("/dashboard");
-
     } catch (error) {
       console.error("Login error:", error);
-      alert("Something went wrong. Please try again.");
+      alert("Unable to connect to the server.");
     }
   };
 
@@ -50,6 +49,7 @@ export default function Login() {
 
         <form onSubmit={handleLogin}>
 
+          {/* Email */}
           <div className="mb-3">
             <label htmlFor="email" className="form-label">
               Email Address
@@ -65,6 +65,7 @@ export default function Login() {
             />
           </div>
 
+          {/* Password */}
           <div className="mb-3">
             <div className="password-label">
               <label htmlFor="password" className="form-label">
@@ -86,18 +87,24 @@ export default function Login() {
             />
           </div>
 
+          {/* Remember me */}
           <div className="form-check mb-4">
             <input
               type="checkbox"
               className="form-check-input"
               id="remember"
+              name="remember"
             />
 
-            <label className="form-check-label" htmlFor="remember">
+            <label
+              className="form-check-label"
+              htmlFor="remember"
+            >
               Remember me
             </label>
           </div>
 
+          {/* Login */}
           <button type="submit" className="login-btn">
             Login
           </button>
@@ -110,7 +117,9 @@ export default function Login() {
 
         <p className="register-text">
           Don't have an account?{" "}
-          <Link to="/register">Create an account</Link>
+          <Link to="/register">
+            Create an account
+          </Link>
         </p>
 
       </div>

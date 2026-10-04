@@ -1,27 +1,25 @@
- import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
     <footer
       style={{
-        marginTop: "40px",
         backgroundColor: "rgba(223, 223, 223, 0.86)",
-        paddingTop: "40px",
+        paddingTop: "20px",
       }}
     >
       <div className="container">
 
-        {/* Heading */}
-        <div className="text-center mb-5">
+        <div className="text-center">
           <h3>
             Connect to the world, with Connectly
           </h3>
         </div>
 
-        {/* Footer Links */}
+        <hr />
+
         <div className="row justify-content-center">
 
-          {/* Quick Links */}
           <div className="col-md-3 mb-4">
             <h4>Quick Links</h4>
 
@@ -50,7 +48,6 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Features */}
           <div className="col-md-3 mb-4">
             <h4>Features</h4>
 
@@ -60,11 +57,9 @@ export default function Footer() {
 
         </div>
 
-        {/* Copyright */}
         <div
           style={{
             borderTop: "1px solid #bbb",
-            marginTop: "20px",
             padding: "25px 0",
             textAlign: "center",
           }}

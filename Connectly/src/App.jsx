@@ -12,22 +12,23 @@ import Dashboard from './frontend/components/dashboard'
 function App() {
   return (
     <BrowserRouter>
-  <div className="app">
-     <main className="main-content">
-      <NavBar />
+      <div className="app">
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/login" element={<Login />} />
-         <Route path="/about" element={<About />} />
-        <Route path="/dashboard" element={<Dashboard />} />
+        <main className="main-content">
+          <NavBar />
 
-      </Routes>
-      </main>
-      <Footer/>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Routes>
+        </main>
+
+        <Footer />
+
       </div>
-
     </BrowserRouter>
   )
 }
