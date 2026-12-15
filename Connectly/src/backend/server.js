@@ -1,43 +1,76 @@
+
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
-import User from './models/user.js';
+import User from "./models/user.js";
 import cors from "cors";
 import bcrypt from "bcrypt";
+
+dotenv.config({ path: "../../.env" });
 
 const app = express();
 
 app.use(express.json());
 app.use(cors());
 
-
-dotenv.config({ path: "../../.env" });
-
 const mongodb_url = process.env.MONGODB_URL;
 
-async function main() {
-  await mongoose.connect(mongodb_url);
-  console.log("connected to mongodb");
-}
-
-main().catch(err => console.log(err));
-
- app.post("/api/register", async (req, res) => {
+// Register
+app.post("/api/register", async (req, res) => {
     const { name, email, password } = req.body;
-    const user = new User({ name, email, password });
+
     try {
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                message: "All fields are required"
+            });
+        }
+
+        const existingUser = await User.findOne({ email });
+
+        if (existingUser) {
+            return res.status(400).json({
+                message: "User already exists"
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = new User({
+            name,
+            email,
+            password: hashedPassword
+        });
+
         await user.save();
+
+        console.log("User registered");
+
+        res.status(201).json({
+            message: "User registered successfully"
+        });
+
     } catch (err) {
-        return res.status(400).json({ message: err.message });
+        console.log("Registration error:", err);
+
+        res.status(500).json({
+            message: "Server error"
+        });
     }
-    console.log("user registered");
-    res.status(201).json({ message: "User registered successfully" });
 });
 
+
+// Login
 app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
 
     try {
+        if (!email || !password) {
+            return res.status(400).json({
+                message: "Email and password are required"
+            });
+        }
+
         const user = await User.findOne({ email });
 
         if (!user) {
@@ -62,7 +95,7 @@ app.post("/api/login", async (req, res) => {
         });
 
     } catch (err) {
-        console.log(err);
+        console.log("Login error:", err);
 
         res.status(500).json({
             message: "Server error"
@@ -71,8 +104,25 @@ app.post("/api/login", async (req, res) => {
 });
 
 
+// Connect MongoDB and start server
+async function main() {
+    try {
+        if (!mongodb_url) {
+            throw new Error("MONGODB_URL is missing from .env file");
+        }
 
+        await mongoose.connect(mongodb_url);
 
-app.listen(8080, () => {
-    console.log("backend is working");
-});
+        console.log("Connected to MongoDB");
+
+        app.listen(8080, () => {
+            console.log("Backend is working on port 8080");
+        });
+
+    } catch (err) {
+        console.log("MongoDB connection failed:", err.message);
+        process.exit(1);
+    }
+}
+
+main();
