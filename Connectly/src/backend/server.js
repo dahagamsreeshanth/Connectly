@@ -1,10 +1,10 @@
-
 import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import User from "./models/user.js";
 import cors from "cors";
 import bcrypt from "bcrypt";
+import session from "express-session";
 
 dotenv.config({ path: "../../.env" });
 
@@ -15,7 +15,31 @@ app.use(cors());
 
 const mongodb_url = process.env.MONGODB_URL;
 
-// Register
+
+const sessionOptions = {
+    secret :"secret-key",
+    resave: false,
+    saveUninitialized: false,
+    
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}
+app.use(session(sessionOptions));
+
+app.get("/cookie", (req, res) => {
+    res.cookie("Sreeshanth", "Dahagama");
+    res.send("Hello from Connectly backend!");
+});
+
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
+
+
+
+ 
 app.post("/api/register", async (req, res) => {
     const { name, email, password } = req.body;
 
