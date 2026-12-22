@@ -5,6 +5,8 @@ export default function Dashboard() {
   const navigate = useNavigate();
 
   const handleLogout = () => {
+        localStorage.removeItem("token");
+
     navigate("/login");
   };
 
@@ -78,7 +80,7 @@ export default function Dashboard() {
           </div>
 
           <button className="room-settings">
-            ⋮
+            
           </button>
 
         </header>

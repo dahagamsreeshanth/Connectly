@@ -4,6 +4,9 @@ import "./Login.css";
 export default function Login() {
   const navigate = useNavigate();
 
+
+  
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
@@ -25,13 +28,15 @@ export default function Login() {
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.message || "Login failed");
-        return;
-      }
+    alert(data.message || "Login failed");
+    return;
+}
 
-      alert("Login successful!");
+localStorage.setItem("token", data.token);
 
-      navigate("/dashboard");
+alert("Login successful!");
+
+navigate("/dashboard");
     } catch (error) {
       console.error("Login error:", error);
       alert("Unable to connect to the server.");
