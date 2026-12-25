@@ -1,7 +1,6 @@
 import jwt from "jsonwebtoken";
 
-
-   const authMiddleware = (req, res, next) => {
+const authMiddleware = (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -22,7 +21,7 @@ import jwt from "jsonwebtoken";
 
         next();
 
-    } catch (err) {
+    } catch (error) {
         return res.status(401).json({
             message: "Invalid or expired token"
         });
