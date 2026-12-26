@@ -1,7 +1,7 @@
 
 import express from "express";
 import mongoose from "mongoose";
-import Conversation from "../models/Conversation.js";
+import Conversation from "../models/conversation.js";
 import User from "../models/User.js";
 import authMiddleware from "../middlewares/Auth.js";
 
@@ -72,5 +72,32 @@ router.post("/personal", authMiddleware, async (req, res) => {
         });
     }
 });
+
+router.get("/", authMiddleware, async (req, res) => {
+    try {
+        const userId = req.user.id;
+
+        const conversations = await Conversation.find({
+            participants: userId
+        })
+        .populate("participants", "username email")
+        .sort({ updatedAt: -1 });
+
+        return res.status(200).json({
+            message: "Conversations fetched successfully",
+            conversations
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+});
+
+
+
 
 export default router;
