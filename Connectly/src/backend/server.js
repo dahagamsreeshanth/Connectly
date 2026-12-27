@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import authMiddleware from "./middlewares/Auth.js";
 import conversationRoutes from "./routes/conversationRoutes.js";
+import messageRoutes from "./routes/messageRoutes.js";
 
 dotenv.config({ path: "../../.env" });
 
@@ -24,6 +25,7 @@ app.use(
 
 // Conversation routes
 app.use("/api/conversations", conversationRoutes);
+app.use("/api/messages", messageRoutes);
 
 // Register API
 app.post("/api/register", async (req, res) => {
@@ -165,6 +167,8 @@ async function main() {
     process.exit(1);
   }
 }
+
+
 
 const mongodb_url = process.env.MONGODB_URL;
 

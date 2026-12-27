@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const messageSchema = new mongoose.Schema({
@@ -16,7 +17,8 @@ const messageSchema = new mongoose.Schema({
 
     content: {
         type: String,
-        required: true
+        required: true,
+        trim: true
     },
 
     messageType: {

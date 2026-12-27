@@ -2,7 +2,7 @@
 import express from "express";
 import mongoose from "mongoose";
 import Conversation from "../models/conversation.js";
-import User from "../models/User.js";
+import User from "../models/user.js";
 import authMiddleware from "../middlewares/Auth.js";
 
 const router = express.Router();
@@ -80,7 +80,7 @@ router.get("/", authMiddleware, async (req, res) => {
         const conversations = await Conversation.find({
             participants: userId
         })
-        .populate("participants", "username email")
+        .populate("participants", "name email")
         .sort({ updatedAt: -1 });
 
         return res.status(200).json({
