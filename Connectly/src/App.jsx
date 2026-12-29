@@ -1,5 +1,5 @@
 import "./App.css";
-import { useEffect } from "react";
+ 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import ProtectedRoute from "./frontend/components/ProtectedPage";
@@ -13,16 +13,7 @@ import Dashboard from "./frontend/components/dashboard";
 import NotFound from "./frontend/components/NotFound";
 
 function App() {
-  useEffect(() => {
-    fetch("http://localhost:8080/cookie", {
-      method: "GET",
-      credentials: "include",
-    })
-      .then((response) => response.text())
-      .then((data) => console.log(data))
-      .catch((error) => console.log(error));
-  }, []);
-
+ 
   return (
     <BrowserRouter>
       <div className="app">

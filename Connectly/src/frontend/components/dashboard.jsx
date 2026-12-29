@@ -1,13 +1,101 @@
+
 import "./Dashboard.css";
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-        localStorage.removeItem("token");
+  const [currentUserId, setCurrentUserId] = useState("");
+  const [conversations, setConversations] = useState([]);
+  const [selectedConversation, setSelectedConversation] = useState(null);
+  const [messages, setMessages] = useState([]);
 
+useEffect(() => {
+  if (!selectedConversation) return;
+
+  const fetchMessages = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `http://localhost:8080/api/messages/${selectedConversation._id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessages(data.messages);
+      } else {
+        console.log(data.message);
+      }
+
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+    }
+  };
+
+  fetchMessages();
+}, [selectedConversation]);
+
+
+  useEffect(() => {
+    const fetchConversations = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const userResponse = await fetch("http://localhost:8080/api/dashboard", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const userData = await userResponse.json();
+
+        if (!userResponse.ok) {
+          console.log(userData.message);
+          return;
+        }
+
+        setCurrentUserId(userData.user._id);
+
+        const response = await fetch("http://localhost:8080/api/conversations", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          setConversations(data.conversations);
+        } else {
+          console.log(data.message);
+        }
+
+      } catch (error) {
+        console.error("Error fetching conversations:", error);
+      }
+    };
+
+    fetchConversations();
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
     navigate("/login");
+  };
+
+  const getOtherParticipant = (conversation) => {
+    return conversation.participants.find(
+      (participant) => participant._id !== currentUserId
+    );
   };
 
   return (
@@ -27,38 +115,36 @@ export default function Dashboard() {
         <div className="search-box">
           <input
             type="text"
-            placeholder="Search rooms..."
+            placeholder="Search conversations..."
           />
         </div>
 
         <div className="rooms">
 
-          <div className="room active">
-            <div className="room-icon">J</div>
+          {conversations.map((conversation) => {
+            const otherUser = getOtherParticipant(conversation);
 
-            <div className="room-info">
-              <h4>Java Developers</h4>
-              <p>12 members</p>
-            </div>
-          </div>
+            return (
+              <div
+                className={`room ${
+                  selectedConversation?._id === conversation._id
+                    ? "active"
+                    : ""
+                }`}
+                key={conversation._id}
+                onClick={() => setSelectedConversation(conversation)}
+              >
+                <div className="room-icon">
+                  {otherUser?.name?.charAt(0).toUpperCase() || "?"}
+                </div>
 
-          <div className="room">
-            <div className="room-icon">G</div>
-
-            <div className="room-info">
-              <h4>GSSOC</h4>
-              <p>28 members</p>
-            </div>
-          </div>
-
-          <div className="room">
-            <div className="room-icon">C</div>
-
-            <div className="room-info">
-              <h4>College Friends</h4>
-              <p>8 members</p>
-            </div>
-          </div>
+                <div className="room-info">
+                  <h4>{otherUser?.name || "Unknown User"}</h4>
+                  <p>Personal Chat</p>
+                </div>
+              </div>
+            );
+          })}
 
         </div>
 
@@ -68,79 +154,79 @@ export default function Dashboard() {
 
       </aside>
 
-
-      {/* Room */}
+      {/* Chat Area */}
       <main className="room-area">
 
         <header className="room-header">
 
           <div>
-            <h2>Java Developers</h2>
-            <p>12 members</p>
+            <h2>
+              {selectedConversation
+                ? getOtherParticipant(selectedConversation)?.name || "Unknown User"
+                : "Select a conversation"}
+            </h2>
+
+            <p>
+              {selectedConversation ? "Personal Chat" : "Your conversations"}
+            </p>
           </div>
 
           <button className="room-settings">
-            
           </button>
 
         </header>
 
-
         {/* Messages */}
-
         <div className="messages">
 
-          <div className="message">
-            <div className="message-user">
-              Rahul
-            </div>
+  {selectedConversation && messages.map((message) => (
+    <div
+      className={`message ${
+        message.sender._id === currentUserId ? "own" : ""
+      }`}
+      key={message._id}
+    >
+      <div className="message-user">
+        {message.sender._id === currentUserId
+          ? "You"
+          : message.sender.name}
+      </div>
 
-            <p>
-              Has anyone solved the binary tree problem?
-            </p>
+      <p>{message.content}</p>
 
-            <span>10:30 AM</span>
-          </div>
+      <span>
+        {new Date(message.createdAt).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        })}
+      </span>
+    </div>
+  ))}
 
+  {!selectedConversation && (
+    <p>Select a conversation to view messages.</p>
+  )}
 
-          <div className="message">
-            <div className="message-user">
-              Arjun
-            </div>
+  {selectedConversation && messages.length === 0 && (
+    <p>No messages yet. Start the conversation!</p>
+  )}
 
-            <p>
-              Yeah, I used recursion for it.
-            </p>
+</div>
 
-            <span>10:32 AM</span>
-          </div>
-
-
-          <div className="message own">
-            <div className="message-user">
-              You
-            </div>
-
-            <p>
-              I'll try that approach.
-            </p>
-
-            <span>10:35 AM</span>
-          </div>
-
-        </div>
-
-
-        {/* Message input */}
-
+        {/* Message Input */}
         <div className="message-input">
 
           <input
             type="text"
-            placeholder="Message Java Developers..."
+            placeholder={
+              selectedConversation
+                ? `Message ${getOtherParticipant(selectedConversation)?.name || "user"}...`
+                : "Select a conversation first"
+            }
+            disabled={!selectedConversation}
           />
 
-          <button>
+          <button disabled={!selectedConversation}>
             Send
           </button>
 
