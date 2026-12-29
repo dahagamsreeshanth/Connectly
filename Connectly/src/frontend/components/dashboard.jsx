@@ -1,4 +1,3 @@
-
 import "./Dashboard.css";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -10,50 +9,52 @@ export default function Dashboard() {
   const [conversations, setConversations] = useState([]);
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [messageInput, setMessageInput] = useState("");
 
-useEffect(() => {
-  if (!selectedConversation) return;
+  useEffect(() => {
+    if (!selectedConversation) return;
 
-  const fetchMessages = async () => {
-    try {
-      const token = localStorage.getItem("token");
+    const fetchMessages = async () => {
+      try {
+        const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        `http://localhost:8080/api/messages/${selectedConversation._id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+        const response = await fetch(
+          `http://localhost:8080/api/messages/${selectedConversation._id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        const data = await response.json();
+
+        if (response.ok) {
+          setMessages(data.messages);
+        } else {
+          console.log(data.message);
         }
-      );
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessages(data.messages);
-      } else {
-        console.log(data.message);
+      } catch (error) {
+        console.error("Error fetching messages:", error);
       }
+    };
 
-    } catch (error) {
-      console.error("Error fetching messages:", error);
-    }
-  };
-
-  fetchMessages();
-}, [selectedConversation]);
-
+    fetchMessages();
+  }, [selectedConversation]);
 
   useEffect(() => {
     const fetchConversations = async () => {
       try {
         const token = localStorage.getItem("token");
 
-        const userResponse = await fetch("http://localhost:8080/api/dashboard", {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+        const userResponse = await fetch(
+          "http://localhost:8080/api/dashboard",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
 
         const userData = await userResponse.json();
 
@@ -64,12 +65,15 @@ useEffect(() => {
 
         setCurrentUserId(userData.user._id);
 
-        const response = await fetch("http://localhost:8080/api/conversations", {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+        const response = await fetch(
+          "http://localhost:8080/api/conversations",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
 
         const data = await response.json();
 
@@ -78,7 +82,6 @@ useEffect(() => {
         } else {
           console.log(data.message);
         }
-
       } catch (error) {
         console.error("Error fetching conversations:", error);
       }
@@ -94,42 +97,77 @@ useEffect(() => {
 
   const getOtherParticipant = (conversation) => {
     return conversation.participants.find(
-      (participant) => participant._id !== currentUserId
+      (participant) => participant._id !== currentUserId,
     );
+  };
+
+  const handleSend = async () => {
+    if (!messageInput.trim() || !selectedConversation) return;
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch("http://localhost:8080/api/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          conversationId: selectedConversation._id,
+          content: messageInput,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessageInput("");
+
+        const messagesResponse = await fetch(
+          `http://localhost:8080/api/messages/${selectedConversation._id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+
+        const messagesData = await messagesResponse.json();
+
+        if (messagesResponse.ok) {
+          setMessages(messagesData.messages);
+        }
+      } else {
+        console.log(data.message);
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+    }
   };
 
   return (
     <div className="dashboard">
-
       {/* Sidebar */}
       <aside className="sidebar">
-
         <div className="sidebar-header">
           <h2>Connectly</h2>
 
-          <button className="create-room-btn">
-            + Create Room
-          </button>
+          <button className="create-room-btn">+ Create Room</button>
         </div>
 
         <div className="search-box">
-          <input
-            type="text"
-            placeholder="Search conversations..."
-          />
+          <input type="text" placeholder="Search conversations..." />
         </div>
 
         <div className="rooms">
-
           {conversations.map((conversation) => {
             const otherUser = getOtherParticipant(conversation);
 
             return (
               <div
                 className={`room ${
-                  selectedConversation?._id === conversation._id
-                    ? "active"
-                    : ""
+                  selectedConversation?._id === conversation._id ? "active" : ""
                 }`}
                 key={conversation._id}
                 onClick={() => setSelectedConversation(conversation)}
@@ -145,24 +183,21 @@ useEffect(() => {
               </div>
             );
           })}
-
         </div>
 
         <button className="logout-btn" onClick={handleLogout}>
           Logout
         </button>
-
       </aside>
 
       {/* Chat Area */}
       <main className="room-area">
-
         <header className="room-header">
-
           <div>
             <h2>
               {selectedConversation
-                ? getOtherParticipant(selectedConversation)?.name || "Unknown User"
+                ? getOtherParticipant(selectedConversation)?.name ||
+                  "Unknown User"
                 : "Select a conversation"}
             </h2>
 
@@ -171,51 +206,47 @@ useEffect(() => {
             </p>
           </div>
 
-          <button className="room-settings">
-          </button>
-
+          <button className="room-settings"></button>
         </header>
 
         {/* Messages */}
         <div className="messages">
+          {selectedConversation &&
+            messages.map((message) => (
+              <div
+                className={`message ${
+                  message.sender._id === currentUserId ? "own" : ""
+                }`}
+                key={message._id}
+              >
+                <div className="message-user">
+                  {message.sender._id === currentUserId
+                    ? "You"
+                    : message.sender.name}
+                </div>
 
-  {selectedConversation && messages.map((message) => (
-    <div
-      className={`message ${
-        message.sender._id === currentUserId ? "own" : ""
-      }`}
-      key={message._id}
-    >
-      <div className="message-user">
-        {message.sender._id === currentUserId
-          ? "You"
-          : message.sender.name}
-      </div>
+                <p>{message.content}</p>
 
-      <p>{message.content}</p>
+                <span>
+                  {new Date(message.createdAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              </div>
+            ))}
 
-      <span>
-        {new Date(message.createdAt).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit"
-        })}
-      </span>
-    </div>
-  ))}
+          {!selectedConversation && (
+            <p>Select a conversation to view messages.</p>
+          )}
 
-  {!selectedConversation && (
-    <p>Select a conversation to view messages.</p>
-  )}
-
-  {selectedConversation && messages.length === 0 && (
-    <p>No messages yet. Start the conversation!</p>
-  )}
-
-</div>
+          {selectedConversation && messages.length === 0 && (
+            <p>No messages yet. Start the conversation!</p>
+          )}
+        </div>
 
         {/* Message Input */}
         <div className="message-input">
-
           <input
             type="text"
             placeholder={
@@ -223,17 +254,19 @@ useEffect(() => {
                 ? `Message ${getOtherParticipant(selectedConversation)?.name || "user"}...`
                 : "Select a conversation first"
             }
+            value={messageInput}
+            onChange={(e) => setMessageInput(e.target.value)}
             disabled={!selectedConversation}
           />
 
-          <button disabled={!selectedConversation}>
+          <button
+            onClick={handleSend}
+            disabled={!selectedConversation || !messageInput.trim()}
+          >
             Send
           </button>
-
         </div>
-
       </main>
-
     </div>
   );
 }
